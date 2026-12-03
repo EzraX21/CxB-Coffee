@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sqlite3
 from contextlib import closing
 from typing import Any
@@ -42,10 +44,10 @@ class OrderItem:
             对应字典对象.
         """
         return {
-            'order_no': self.order_no,
-            'item_name': self.item_name,
-            'item_qty': self.item_qty,
-            'item_price': self.item_price,
+            "order_no": self.order_no,
+            "item_name": self.item_name,
+            "item_qty": self.item_qty,
+            "item_price": self.item_price,
         }
 
     @classmethod
@@ -57,10 +59,10 @@ class OrderItem:
             对应订单类实例.
         """
         return cls(
-            order_no=data['order_no'],
-            item_name=data['item_name'],
-            item_qty=data['item_qty'],
-            item_price=data['item_price'],
+            order_no=data["order_no"],
+            item_name=data["item_name"],
+            item_qty=data["item_qty"],
+            item_price=data["item_price"],
         )
 
     def __repr__(self) -> str:
@@ -98,10 +100,10 @@ class OrderStorage:
     @staticmethod
     def _row_to_item(row: sqlite3.Row) -> OrderItem:
         return OrderItem(
-            order_no=row['order_no'],
-            item_name=row['item_name'],
-            item_qty=row['item_qty'],
-            item_price=row['item_price'],
+            order_no=row["order_no"],
+            item_name=row["item_name"],
+            item_qty=row["item_qty"],
+            item_price=row["item_price"],
         )
 
     # ---- 写 ----
@@ -117,10 +119,7 @@ class OrderStorage:
         """
         if not items:
             return
-        rows = [
-            (it.order_no, it.item_name, it.item_qty, it.item_price)
-            for it in items
-        ]
+        rows = [(it.order_no, it.item_name, it.item_qty, it.item_price) for it in items]
         with closing(self._connect()) as conn, conn:
             conn.executemany(
                 "INSERT INTO order_items (order_no, item_name, item_qty, item_price)"
@@ -134,8 +133,7 @@ class OrderStorage:
         """读取全部订单条目."""
         with closing(self._connect()) as conn:
             rows = conn.execute(
-                "SELECT order_no, item_name, item_qty, item_price"
-                " FROM order_items ORDER BY id"
+                "SELECT order_no, item_name, item_qty, item_price FROM order_items ORDER BY id"
             ).fetchall()
         return [self._row_to_item(row) for row in rows]
 
